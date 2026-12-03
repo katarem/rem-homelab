@@ -5,8 +5,8 @@ services:
     ports: 
       - 18280:80
     networks:
-      rem_network:
+      rem-network:
 
 networks:
-  rem_network:
+  rem-network:
     external: true
