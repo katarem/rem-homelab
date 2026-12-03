@@ -1,0 +1,12 @@
+name: rem-tools
+services:
+  it-tools:
+    image: ghcr.io/corentinth/it-tools:latest
+    ports: 
+      - 18280:80
+    networks:
+      rem_network:
+
+networks:
+  rem_network:
+    external: true
