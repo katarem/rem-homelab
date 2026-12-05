@@ -170,7 +170,8 @@ identity_providers:
         token_endpoint_auth_method: 'none'
 
       - client_id: 'opencloud-ios'
-        # igual que Android, con:
+        client_name: 'OpenCloud iOS'
+        public: true
         authorization_policy: 'two_factor'
         require_pkce: true
         pkce_challenge_method: 'S256'
@@ -183,7 +184,8 @@ identity_providers:
         redirect_uris: ['oc://ios.opencloud.eu', 'oc.ios://ios.opencloud.eu']
 
       - client_id: 'opencloud-desktop'
-        # igual que Android, con:
+        client_name: 'OpenCloud Desktop'
+        public: true
         authorization_policy: 'two_factor'
         require_pkce: true
         pkce_challenge_method: 'S256'
