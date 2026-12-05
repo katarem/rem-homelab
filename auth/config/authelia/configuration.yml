@@ -171,8 +171,25 @@ identity_providers:
 
       - client_id: 'opencloud-ios'
         # igual que Android, con:
+        authorization_policy: 'two_factor'
+        require_pkce: true
+        pkce_challenge_method: 'S256'
+        scopes: ['openid', 'offline_access', 'groups', 'profile', 'email']
+        response_types: ['code']
+        grant_types: ['authorization_code', 'refresh_token']
+        access_token_signed_response_alg: 'RS256'
+        userinfo_signed_response_alg: 'none'
+        token_endpoint_auth_method: 'none'
         redirect_uris: ['oc://ios.opencloud.eu', 'oc.ios://ios.opencloud.eu']
 
       - client_id: 'opencloud-desktop'
         # igual que Android, con:
+        authorization_policy: 'two_factor'
+        require_pkce: true
+        pkce_challenge_method: 'S256'
+        scopes: ['openid', 'offline_access', 'groups', 'profile', 'email']
+        response_types: ['code']
+        grant_types: ['authorization_code', 'refresh_token']
+        access_token_signed_response_alg: 'RS256'
+        userinfo_signed_response_alg: 'none'
         redirect_uris: ['http://127.0.0.1', 'http://localhost']
