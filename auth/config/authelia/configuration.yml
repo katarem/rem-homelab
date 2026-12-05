@@ -81,6 +81,12 @@ identity_providers:
     jwks:
       - key: |
           {{ secret "/config/secrets/oidc_private_key.pem" | mindent 10 "|" | msquote }}
+    endpoints:
+      - 'authorization'
+      - 'token'
+      - 'revocation'
+      - 'introspection'
+      - 'userinfo'
     clients:
       - client_id: 'portainer'
         client_name: 'Portainer'
