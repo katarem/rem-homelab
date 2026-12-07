@@ -45,6 +45,7 @@ access_control:
 
 session:
   name: 'authelia_session'
+  secret: '{{ env SESSION_SECRET }}'
   redis:
     host: 'authelia-redis'
     port: 6379
