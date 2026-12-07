@@ -207,8 +207,7 @@ identity_providers:
         client_name: 'Rem Home'
         client_secret: '{{ env "REM_HOME_AUTH_OIDC_CLIENT_SECRET" }}'
         authorization_policy: 'one_factor'
-        redirect_uris:
-          - 'https://home.katarem.com'
+        redirect_uris: ['https://home.katarem.com', 'https://home.katarem.com/login/oauth2/code/rem-home']
         consent_mode: 'implicit'
         scopes:
           - 'openid'
