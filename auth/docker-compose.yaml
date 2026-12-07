@@ -10,6 +10,8 @@ services:
     ports:
       - "9091:9091"
     env_file: ./.env
+    depends_on:
+      - authelia-redis
     volumes:
       - './config/authelia:/config'
     environment:
@@ -37,7 +39,17 @@ services:
       LLDAP_LDAP_BASE_DN: ${LLDAP_BASE_DN:-dc=mydomain,dc=com}
       LLDAP_LDAP_USER_PASS: ${LLDAP_USER_PASSWORD:?Password has to be established}
       LLDAP_LDAP_ADMIN_PASS: ${LLDAP_USER_PASSWORD:?Password has to be established}
-
+  authelia-redis:
+    container_name: 'authelia-redis'
+    image: 'redis:8-alpine'
+    restart: 'unless-stopped'
+    command: ['redis-server', '--save', '60', '1', '--appendonly', 'yes']
+    networks:
+      rem-network:
+    volumes:
+      - './data/redis:/data'
+    environment:
+      TZ: 'Etc/UTC'
 networks:
   rem-network:
     external: true

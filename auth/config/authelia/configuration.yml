@@ -45,6 +45,9 @@ access_control:
 
 session:
   name: 'authelia_session'
+  redis:
+    host: 'authelia-redis'
+    port: 6379
   cookies:
     - domain: '{{ env "SESSION_DOMAIN" }}'
       authelia_url: 'https://auth.{{ env "SESSION_DOMAIN" }}'
@@ -103,6 +106,7 @@ identity_providers:
           - 'email'
           - 'groups'
         userinfo_signed_response_alg: 'none'
+        consent_mode: 'implicit'
       - client_id: 'jellyfin'
         client_name: 'Jellyfin'
         client_secret: '{{ env "JELLYFIN_CLIENT_SECRET_HASH" }}'
@@ -116,6 +120,7 @@ identity_providers:
         redirect_uris:
           - https://media.katarem.com/sso/OID/redirect/authelia
         consent_mode: implicit
+
       - client_id: 'pingvin_share'
         client_name: 'Pingvin Share'
         client_secret: '{{ env "PINGVIN_CLIENT_SECRET_HASH" }}'
@@ -132,6 +137,7 @@ identity_providers:
         token_endpoint_auth_method: 'client_secret_post'
         claims_policy: 'pingvin'
         consent_mode: implicit
+
       - client_id: 'sure_finance'
         client_name: 'Sure Finance'
         client_secret: '{{ env "SURE_FINANCE_CLIENT_SECRET_HASH" }}'
@@ -145,6 +151,7 @@ identity_providers:
           - 'profile'
           - 'email'
           - 'groups'
+          
       - client_id: 'opencloud'
         client_name: 'OpenCloud'
         public: true
@@ -165,6 +172,7 @@ identity_providers:
       - client_id: 'opencloud-android'
         client_name: 'OpenCloud Android'
         public: true
+        consent_mode: 'implicit'
         authorization_policy: 'one_factor'
         require_pkce: true
         pkce_challenge_method: 'S256'
@@ -179,6 +187,7 @@ identity_providers:
       - client_id: 'opencloud-ios'
         client_name: 'OpenCloud iOS'
         public: true
+        consent_mode: 'implicit'
         authorization_policy: 'one_factor'
         require_pkce: true
         pkce_challenge_method: 'S256'
@@ -193,6 +202,7 @@ identity_providers:
       - client_id: 'opencloud-desktop'
         client_name: 'OpenCloud Desktop'
         public: true
+        consent_mode: 'implicit'
         authorization_policy: 'one_factor'
         require_pkce: true
         pkce_challenge_method: 'S256'
