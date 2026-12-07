@@ -1,0 +1,43 @@
+name: rem-home
+
+services:
+  rem-home:
+    image: ghcr.io/katarem/rem-home:latest
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "9999:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/remhome
+      SPRING_DATASOURCE_USERNAME: remhome
+      SPRING_DATASOURCE_PASSWORD: ${REM_HOME_DB_PASSWORD:?set REM_HOME_DB_PASSWORD in .env}
+      REM_HOME_ADMIN_GROUP: rem_home_admin
+      REM_HOME_ACCOUNT_URL: https://auth.katarem.com/settings
+      REM_HOME_PUBLIC_URL: https://home.katarem.com
+      REM_HOME_AUTH_MODE: oidc
+      REM_HOME_AUTH_OIDC_ISSUER_URI: https://auth.katarem.com
+      REM_HOME_AUTH_OIDC_CLIENT_ID: rem-home
+      REM_HOME_AUTH_OIDC_CLIENT_SECRET: ${REM_HOME_AUTH_OIDC_CLIENT_SECRET:-}
+      REM_HOME_AUTH_OIDC_GROUPS_CLAIM: groups
+      REM_HOME_LOGOUT_URL: https://home.katarem.com?rd=https://home.katarem.com/
+
+  postgres:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: remhome
+      POSTGRES_USER: remhome
+      POSTGRES_PASSWORD: ${REM_HOME_DB_PASSWORD:?set REM_HOME_DB_PASSWORD in .env}
+    volumes:
+      - postgres-rem-home-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username=remhome --dbname=remhome"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+volumes:
+  postgres-rem-home-data:

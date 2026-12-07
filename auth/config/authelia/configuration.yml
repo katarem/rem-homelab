@@ -202,3 +202,16 @@ identity_providers:
         access_token_signed_response_alg: 'RS256'
         userinfo_signed_response_alg: 'none'
         redirect_uris: ['http://127.0.0.1', 'http://localhost']
+
+      - client_id: 'rem-home'
+        client_name: 'Rem Home'
+        client_secret: '{{ env "REM_HOME_AUTH_OIDC_CLIENT_SECRET" }}'
+        authorization_policy: 'one_factor'
+        redirect_uris:
+          - 'https://home.katarem.com'
+        consent_mode: 'implicit'
+        scopes:
+          - 'openid'
+          - 'profile'
+          - 'email'
+          - 'groups'
