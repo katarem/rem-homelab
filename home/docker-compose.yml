@@ -21,7 +21,7 @@ services:
       REM_HOME_AUTH_OIDC_CLIENT_ID: rem-home
       REM_HOME_AUTH_OIDC_CLIENT_SECRET: ${REM_HOME_AUTH_OIDC_CLIENT_SECRET:-}
       REM_HOME_AUTH_OIDC_GROUPS_CLAIM: groups
-      REM_HOME_LOGOUT_URL: https://home.katarem.com?rd=https://home.katarem.com/
+      REM_HOME_LOGOUT_URL: https://auth.katarem.com/logout?rd=https://home.katarem.com/
 
   postgres:
     image: postgres:18.7-alpine
