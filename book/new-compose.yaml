@@ -1,0 +1,102 @@
+services:
+  uchiyomi:
+    image: ghcr.io/angelosha/uchiyomi:latest
+    container_name: uchiyomi
+    restart: unless-stopped
+    stop_grace_period: 40s          # deja que Postgres (embebido) haga el checkpoint al parar
+    environment:
+      PUID: 1000
+      PGID: 1000
+      TZ: ${TZ:-Atlantic/Canary}
+      NODE_ENV: production
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      PORT: "3000"
+      LIBRARY_BACKEND: owned
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN}
+      TRUST_PROXY: ${TRUST_PROXY:-loopback, linklocal, uniquelocal}
+      FLARESOLVERR_URL: http://uchiyomi-flaresolverr:8191
+      SOURCES_DIR: /sources
+      CUSTOM_SITES_FILE: /config/sites.json
+      JWT_SECRET: ${JWT_SECRET:-}          
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+
+      # --- SSO ---
+      AUTH_MODE: oidc-only
+      OIDC_ISSUER: ${OIDC_ISSUER}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
+      OIDC_NAME: ${OIDC_NAME:-Authelia}
+      OIDC_ALLOW_SIGNUP: "true"             
+      OIDC_ADMIN_GROUP: ${OIDC_ADMIN_GROUP:-}
+      OIDC_BOOTSTRAP_ADMIN_SUB: ${OIDC_BOOTSTRAP_ADMIN_SUB:-}
+      AUTH_RESCUE_ADMIN: ${AUTH_RESCUE_ADMIN:-}
+
+      # --- Motor de extensiones (Suwayomi headless) ---
+      SUWAYOMI_URL: http://uchiyomi-suwayomi:4567
+      EXTENSION_ENGINE: "1"
+      SUWAYOMI_AUTH_MODE: auto
+      SUWAYOMI_MAX_SOURCES: ${SUWAYOMI_MAX_SOURCES:-25}
+      SUWAYOMI_PAGE_CONCURRENCY: ${SUWAYOMI_PAGE_CONCURRENCY:-4}
+    volumes:
+      - ${LIBRARY_PATH:-./library}:/library        # biblioteca existente (solo lectura si no pones PUID/PGID)
+      - ${SOURCES_PATH:-./sources}:/sources:ro
+      - uchiyomi_data:/data                        
+      - uchiyomi_downloads:/library-dl             
+      - uchiyomi_config:/config
+      - uchiyomi_cache:/cache
+      - ${BACKUP_PATH:-uchiyomi_backups}:/backups
+    ports:
+      - "${WEB_PORT:-8080}:3000"                   
+    networks: [uchiyomi_app]
+
+  uchiyomi-flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: uchiyomi-flaresolverr
+    restart: unless-stopped
+    shm_size: 1gb
+    mem_limit: 2g
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8191/ | grep -q 'FlareSolverr is ready' || exit 1"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    environment:
+      LOG_LEVEL: warning
+    expose: ["8191"]
+    networks: [uchiyomi_app]
+
+  uchiyomi-suwayomi:
+    image: ghcr.io/suwayomi/suwayomi-server:v2.4.2366   # versión fijada por Uchiyomi; no la subas por tu cuenta
+    container_name: uchiyomi-suwayomi
+    restart: unless-stopped
+    mem_limit: ${SUWAYOMI_MEM_LIMIT:-2048m}
+    environment:
+      TZ: ${TZ:-Atlantic/Canary}
+      JAVA_TOOL_OPTIONS: "${SUWAYOMI_JAVA_OPTS:--Xmx768m -XX:+UseSerialGC}"
+      MALLOC_ARENA_MAX: "2"
+      AUTO_DOWNLOAD_CHAPTERS: "false"   # las descargas las hace Uchiyomi, no este motor
+      DOWNLOAD_AS_CBZ: "true"
+      FLARESOLVERR_ENABLED: "true"
+      FLARESOLVERR_URL: http://uchiyomi-flaresolverr:8191
+    volumes:
+      - uchiyomi_suwayomi:/home/suwayomi/.local/share/Tachidesk
+    expose: ["4567"]
+    networks: [uchiyomi_app]
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/4567; printf 'GET /api/v1/settings/about HTTP/1.0\\r\\n\\r\\n' >&3; head -1 <&3 | grep -qE ' (200|401) '"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+
+networks:
+  uchiyomi_app:
+
+volumes:
+  uchiyomi_data:
+  uchiyomi_downloads:
+  uchiyomi_config:
+  uchiyomi_cache:
+  uchiyomi_backups:
+  uchiyomi_suwayomi:

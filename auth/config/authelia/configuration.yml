@@ -72,6 +72,12 @@ notifier:
 
 identity_providers:
   oidc:
+    authorization_policies:
+      solo_manga:
+        default_policy: deny
+        rules:
+          - policy: one_factor
+            subject: 'group:manga' 
     claims_policies:
       pingvin:
         id_token:
@@ -151,7 +157,7 @@ identity_providers:
           - 'profile'
           - 'email'
           - 'groups'
-          
+
       - client_id: 'opencloud'
         client_name: 'OpenCloud'
         public: true
@@ -224,3 +230,18 @@ identity_providers:
           - 'profile'
           - 'email'
           - 'groups'
+      
+      - client_id: uchiyomi
+        client_name: Uchiyomi
+        client_secret: '{{ env "UCHIYOMI_CLIENT_HASH" }}'
+        public: false
+        authorization_policy: solo_manga
+        consent_mode: implicit
+        require_pkce: true
+        pkce_challenge_method: S256
+        redirect_uris:
+          - https://manga.katarem.com/auth/oidc/callback
+        scopes: [openid, profile, email]
+        grant_types: [authorization_code]
+        response_types: [code]
+        token_endpoint_auth_method: client_secret_basic
