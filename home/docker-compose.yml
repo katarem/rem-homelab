@@ -22,6 +22,10 @@ services:
       REM_HOME_AUTH_OIDC_CLIENT_SECRET: ${REM_HOME_AUTH_OIDC_CLIENT_SECRET:-}
       REM_HOME_AUTH_OIDC_GROUPS_CLAIM: groups
       REM_HOME_LOGOUT_URL: https://auth.katarem.com/logout?rd=https://home.katarem.com/
+      REM_HOME_LDAP_URL: ldap://lldap:3890
+      REM_HOME_LDAP_USER_BASE_DN: ou=people,dc=katarem,dc=com
+      REM_HOME_LDAP_BIND_DN: uid=${LDAP_READ_ONLY_USER},ou=people,dc=katarem,dc=com
+      REM_HOME_LDAP_BIND_PASSWORD: ${LDAP_READ_ONLY_PASSWORD}
 
   postgres:
     image: postgres:18.7-alpine
