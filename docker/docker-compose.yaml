@@ -3,6 +3,9 @@ services:
   arcane:
     image: ghcr.io/getarcaneapp/manager:latest
     container_name: arcane
+    user:
+      puid: 1000
+      pgid: 1000
     ports:
       - "3552:3552"
     volumes:

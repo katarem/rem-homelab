@@ -165,6 +165,7 @@ identity_providers:
         authorization_policy: 'one_factor'
         require_pkce: true
         pkce_challenge_method: 'S256'
+        consent_mode: 'implicit'
         redirect_uris:
           - 'https://cloud.katarem.com/'
           - 'https://cloud.katarem.com/oidc-callback.html'
