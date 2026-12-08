@@ -1,0 +1,24 @@
+name: docker-manager
+services:
+  arcane:
+    image: ghcr.io/getarcaneapp/manager:latest
+    container_name: arcane
+    ports:
+      - "3552:3552"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - arcane-data:/app/data
+      - /root/rem-homelab:/opt/docker/rem-homelab
+      - /root/playmat:/opt/docker/playmat
+      - /root/tubehaus:/opt/docker/tubehaus
+    environment:
+      - ARCANE_APP_URL=https://arcane.rem
+      - PUID=1000
+      - PGID=1000
+      - ARCANE_ENCRYPTION_KEY=${ARCANE_ENCRYPTION_KEY}
+      - ARCANE_PROJECTS_DIRECTORY=/opt/docker
+    cgroup: host
+    restart: unless-stopped
+
+volumes:
+  arcane-data:

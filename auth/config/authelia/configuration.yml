@@ -246,3 +246,11 @@ identity_providers:
         grant_types: [authorization_code]
         response_types: [code]
         token_endpoint_auth_method: client_secret_basic
+
+      - client_id: 'arcane'
+        redirect_uris: ['https://arcane.rem/auth/oidc/callback']
+        scopes: [openid, profile, email, groups]
+        public: false
+        consent_mode: 'implicit'
+        authorization_policy: 'one_factor'
+        client_secret: '{{ env "ARCANE_CLIENT_SECRET" }}'
