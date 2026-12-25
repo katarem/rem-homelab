@@ -255,3 +255,11 @@ identity_providers:
         consent_mode: 'implicit'
         authorization_policy: 'one_factor'
         client_secret: '{{ env "ARCANE_CLIENT_SECRET" }}'
+
+      - client_id: 'tubehaus'
+        redirect_uris: ['https://yt.katarem.com/api/p/auth/oidc/callback']
+        scopes: [openid, profile, email, groups, offline_access]
+        public: false
+        consent_mode: 'implicit'
+        authorization_policy: 'one_factor'
+        client_secret: '{{ env "TUBEHAUS_CLIENT_SECRET" }}'

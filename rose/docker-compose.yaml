@@ -2,7 +2,7 @@ name: 'rem-rose'
 services:
   trip-watch:
     container_name: trip-watch
-    image: katarem/trip-watch:latest
+    image: ghcr.io/katarem/trip-watch:latest
     restart: unless-stopped
     environment:
       DB_ENGINE: postgres
@@ -18,7 +18,7 @@ services:
     
   flight-watcher-db:
     container_name: fw-db
-    image: postgres:latest
+    image: postgres:17
     restart: unless-stopped
     environment:
       POSTGRES_PASSWORD: ${FLIGHT_WATCHER_DB_PASSWORD:-password123}
