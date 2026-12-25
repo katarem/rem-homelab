@@ -1,4 +1,5 @@
 telemetry: false
+
 customFormatDefinitions:
   - trash_id: custom-anime-spanish-subs
     trash_scores:
@@ -12,16 +13,7 @@ customFormatDefinitions:
         negate: false
         required: true
         fields:
-          value: >-
-            (?i)\b(?:
-              (?:sub(?:s|bed|titles?)|subtit(?:les|ulos?))
-              [ ._-]?
-              (?:es|esp|spa|spanish|español|castellano|latam|latino)
-              |
-              (?:es|esp|spa|spanish|español|castellano|latam|latino)
-              [ ._-]?
-              (?:sub(?:s|bed|titles?)|subtit(?:les|ulos?))
-            )\b
+          value: '(?i)\b(?:sub(?:s|bed|titles?|t[ií]tulos?|titulado)?[ ._-]?(?:es|esp|spa|spanish|espa[ñn]ol|castellano|latam|latino)|(?:es|esp|spa|spanish|espa[ñn]ol|castellano|latam|latino)[ ._-]?sub(?:s|bed|titles?|t[ií]tulos?|titulado)?|vose)\b'
 
   - trash_id: custom-anime-multi-subs
     trash_scores:
@@ -35,12 +27,12 @@ customFormatDefinitions:
         negate: false
         required: true
         fields:
-          value: >-
-            (?i)\b(?:multi(?:[ ._-]?(?:sub(?:s|bed|titles?)|subtit(?:les|ulos?)))?|multi)\b
+          value: '(?i)\b(?:multi(?:[ ._-]?(?:sub(?:s|bed|titles?)|subtit(?:les|ulos?)))?|multi)\b'
+
   - trash_id: custom-spanish-audio
     trash_scores:
-      default: 200
-    trash_description: "Release contains Spanish audio"
+      default: 3000
+    trash_description: "Release contains Spanish (Spain) audio"
     name: "Spanish Audio"
     includeCustomFormatWhenRenaming: false
     specifications:
@@ -49,12 +41,11 @@ customFormatDefinitions:
         negate: false
         required: true
         fields:
-          value: >-
-            (?i)\b(?:esp|spa|spanish|español|castellano|lat(?:am|ino)?)\b
+          value: '(?i)(?<!\bsub(?:s|bed|titles?|t[ií]tulos?|titulado)?[ ._-]?)(?:\b(?:esp|spa|spanish|espa[ñn]ol)\b(?![ ._-]*(?:sub|lat))|\bcastellano\b(?![ ._-]*sub)|\b(?:es[-+&]en|en[-+&]es)\b|\[es\])'
 
   - trash_id: custom-dual-audio
     trash_scores:
-      default: 100
+      default: 80
     trash_description: "Dual or multi audio release"
     name: "Dual Audio / Multi"
     includeCustomFormatWhenRenaming: false
@@ -64,8 +55,7 @@ customFormatDefinitions:
         negate: false
         required: true
         fields:
-          value: >-
-            (?i)\b(?:dual(?:[ ._-]?audio)?|multi(?:[ ._-]?audio)?)\b
+          value: '(?i)\b(?:dual(?:[ ._-]?audio)?|multi(?:[ ._-]?audio)?)\b(?![ ._-]*sub)'
 
 sonarr:
   anime:
@@ -77,74 +67,17 @@ sonarr:
       - template: sonarr-quality-definition-anime
       - template: sonarr-v4-quality-profile-anime
       - template: sonarr-v4-custom-formats-anime
-    custom_formats:
-      - trash_ids:
-        - custom-anime-spanish-subs
-        assign_scores_to:
-          - name: Remux-1080p - Anime
-            score: 150
-      - trash_ids:
-        - custom-anime-multi-subs
-        assign_scores_to:
-          - name: Remux-1080p - Anime
-            score: 50
-      - trash_ids:
-        - custom-spanish-audio
-        assign_scores_to:
-          - name: Remux-1080p - Anime - ONLY ES
-            score: 10000
 
-  main:
-    base_url: http://sonarr:8989
-    api_key: !secret SONARR_API_KEY
-    quality_definition:
-      type: series
-    include:
-      - template: sonarr-v4-quality-profile-web-1080p
-      - template: sonarr-v4-custom-formats-web-1080p
-      - template: sonarr-v4-quality-profile-web-2160p
-      - template: sonarr-v4-custom-formats-web-2160p
-    custom_formats:
-      - trash_ids:
-        - custom-spanish-audio
-        assign_scores_to:
-          - name: WEB-1080p - ES
-            score: 200
-      - trash_ids:
-        - custom-dual-audio
-        assign_scores_to:
-          - name: WEB-1080p - ES
-            score: 80
-      - trash_ids:
-        - custom-spanish-audio
-        assign_scores_to:
-          - name: WEB-2160p - ES
-            score: 200
-      - trash_ids:
-        - custom-dual-audio
-        assign_scores_to:
-          - name: WEB-2160p - ES
-            score: 80
-      - trash_ids:
-        - custom-spanish-audio
-        assign_scores_to:
-          - name: WEB-1080p - ONLY ES
-            score: 10000
-      - trash_ids:
-        - custom-spanish-audio
-        assign_scores_to:
-          - name: WEB-2160p - ONLY ES
-            score: 10000
-radarr:
-  anime:
-    base_url: http://radarr:7878
-    api_key: !secret RADARR_API_KEY
-    quality_definition:
-      type: anime
-    include:
-      - template: radarr-quality-definition-anime
-      - template: radarr-quality-profile-anime
-      - template: radarr-custom-formats-anime
+    cloneQualityProfiles:
+      - from: Remux-1080p - Anime
+        to: Remux-1080p - Anime - ONLY ES
+
+    quality_profiles:
+      - name: Remux-1080p - Anime - ONLY ES
+        min_format_score: 5000
+        upgrade:
+          until_score: 15000
+
     custom_formats:
       - trash_ids:
           - custom-anime-spanish-subs
@@ -161,6 +94,96 @@ radarr:
         assign_scores_to:
           - name: Remux-1080p - Anime - ONLY ES
             score: 10000
+
+  main:
+    base_url: http://sonarr:8989
+    api_key: !secret SONARR_API_KEY
+    quality_definition:
+      type: series
+    include:
+      - template: sonarr-v4-quality-profile-web-1080p
+      - template: sonarr-v4-custom-formats-web-1080p
+      - template: sonarr-v4-quality-profile-web-2160p
+      - template: sonarr-v4-custom-formats-web-2160p
+
+    cloneQualityProfiles:
+      - from: WEB-1080p
+        to: WEB-1080p - ES
+      - from: WEB-1080p
+        to: WEB-1080p - ONLY ES
+      - from: WEB-2160p
+        to: WEB-2160p - ES
+      - from: WEB-2160p
+        to: WEB-2160p - ONLY ES
+
+    quality_profiles:
+      - name: WEB-1080p - ONLY ES
+        min_format_score: 5000
+        upgrade:
+          until_score: 15000
+      - name: WEB-2160p - ONLY ES
+        min_format_score: 5000
+        upgrade:
+          until_score: 15000
+
+    custom_formats:
+      - trash_ids:
+          - custom-spanish-audio
+        assign_scores_to:
+          - name: WEB-1080p - ES
+            score: 3000
+          - name: WEB-2160p - ES
+            score: 3000
+          - name: WEB-1080p - ONLY ES
+            score: 10000
+          - name: WEB-2160p - ONLY ES
+            score: 10000
+      - trash_ids:
+          - custom-dual-audio
+        assign_scores_to:
+          - name: WEB-1080p - ES
+            score: 80
+          - name: WEB-2160p - ES
+            score: 80
+
+radarr:
+  anime:
+    base_url: http://radarr:7878
+    api_key: !secret RADARR_API_KEY
+    quality_definition:
+      type: anime
+    include:
+      - template: radarr-quality-definition-anime
+      - template: radarr-quality-profile-anime
+      - template: radarr-custom-formats-anime
+
+    cloneQualityProfiles:
+      - from: Remux-1080p - Anime
+        to: Remux-1080p - Anime - ONLY ES
+
+    quality_profiles:
+      - name: Remux-1080p - Anime - ONLY ES
+        min_format_score: 5000
+        upgrade:
+          until_score: 15000
+
+    custom_formats:
+      - trash_ids:
+          - custom-anime-spanish-subs
+        assign_scores_to:
+          - name: Remux-1080p - Anime
+            score: 150
+      - trash_ids:
+          - custom-anime-multi-subs
+        assign_scores_to:
+          - name: Remux-1080p - Anime
+            score: 50
+      - trash_ids:
+          - custom-spanish-audio
+        assign_scores_to:
+          - name: Remux-1080p - Anime - ONLY ES
+            score: 10000
+
   main:
     base_url: http://radarr:7878
     api_key: !secret RADARR_API_KEY
@@ -176,64 +199,108 @@ radarr:
       - template: radarr-custom-formats-remux-web-1080p
       - template: radarr-quality-profile-remux-web-2160p
       - template: radarr-custom-formats-remux-web-2160p
+
+    cloneQualityProfiles:
+      - from: HD Bluray + WEB
+        to: HD Bluray + WEB - ES
+      - from: HD Bluray + WEB
+        to: HD Bluray + WEB - ONLY ES
+      - from: UHD Bluray + WEB
+        to: UHD Bluray + WEB - ES
+      - from: UHD Bluray + WEB
+        to: UHD Bluray + WEB - ONLY ES
+      - from: Remux + WEB 1080p
+        to: Remux + WEB 1080p - ES
+      - from: Remux + WEB 1080p
+        to: Remux + WEB 1080p - ONLY ES
+      - from: Remux + WEB 2160p
+        to: Remux + WEB 2160p - ES
+      - from: Remux + WEB 2160p
+        to: Remux + WEB 2160p - ONLY ES
+
+    quality_profiles:
+      - name: HD Bluray + WEB - ES
+        upgrade:
+          until_quality: Bluray + WEB 1080p
+        qualities:
+          - name: Bluray + WEB 1080p
+            qualities:
+              - Bluray-1080p
+              - WEBDL-1080p
+              - WEBRip-1080p
+          - name: Bluray-720p
+      - name: UHD Bluray + WEB - ES
+        upgrade:
+          until_quality: Bluray + WEB 2160p
+        qualities:
+          - name: Bluray + WEB 2160p
+            qualities:
+              - Bluray-2160p
+              - WEBDL-2160p
+              - WEBRip-2160p
+      - name: Remux + WEB 1080p - ES
+        upgrade:
+          until_quality: Remux + WEB 1080p
+        qualities:
+          - name: Remux + WEB 1080p
+            qualities:
+              - Remux-1080p
+              - WEBDL-1080p
+              - WEBRip-1080p
+      - name: Remux + WEB 2160p - ES
+        upgrade:
+          until_quality: Remux + WEB 2160p
+        qualities:
+          - name: Remux + WEB 2160p
+            qualities:
+              - Remux-2160p
+              - WEBDL-2160p
+              - WEBRip-2160p
+      - name: HD Bluray + WEB - ONLY ES
+        min_format_score: 5000
+        upgrade:
+          until_score: 15000
+      - name: UHD Bluray + WEB - ONLY ES
+        min_format_score: 5000
+        upgrade:
+          until_score: 15000
+      - name: Remux + WEB 1080p - ONLY ES
+        min_format_score: 5000
+        upgrade:
+          until_score: 15000
+      - name: Remux + WEB 2160p - ONLY ES
+        min_format_score: 5000
+        upgrade:
+          until_score: 15000
+
     custom_formats:
-        - trash_ids:
-            - custom-spanish-audio
-          assign_scores_to:
-            - name: HD Bluray + WEB - ES
-              score: 200
-        - trash_ids:
-            - custom-dual-audio
-          assign_scores_to:
-            - name: HD Bluray + WEB - ES
-              score: 80
-        - trash_ids:
-            - custom-spanish-audio
-          assign_scores_to:
-            - name: Remux + WEB 1080p - ES
-              score: 200
-        - trash_ids:
-            - custom-dual-audio
-          assign_scores_to:
-            - name: Remux + WEB 1080p - ES
-              score: 80
-        - trash_ids:
-            - custom-spanish-audio
-          assign_scores_to:
-            - name: Remux + WEB 2160p - ES
-              score: 200
-        - trash_ids:
-            - custom-dual-audio
-          assign_scores_to:
-            - name: Remux + WEB 2160p - ES
-              score: 80
-        - trash_ids:
-            - custom-spanish-audio
-          assign_scores_to:
-            - name: UHD Bluray + WEB - ES
-              score: 200
-        - trash_ids:
-            - custom-dual-audio
-          assign_scores_to:
-            - name: UHD Bluray + WEB - ES
-              score: 80
-        - trash_ids:
-            - custom-spanish-audio
-          assign_scores_to:
-            - name: HD Bluray + WEB - ONLY ES
-              score: 10000
-        - trash_ids:
-            - custom-spanish-audio
-          assign_scores_to:
-            - name: Remux + WEB 1080p - ONLY ES
-              score: 10000
-        - trash_ids:
-            - custom-spanish-audio
-          assign_scores_to:
-            - name: Remux + WEB 2160p - ONLY ES
-              score: 10000
-        - trash_ids:
-            - custom-spanish-audio
-          assign_scores_to:
-            - name: UHD Bluray + WEB - ONLY ES
-              score: 10000
+      - trash_ids:
+          - custom-spanish-audio
+        assign_scores_to:
+          - name: HD Bluray + WEB - ES
+            score: 3000
+          - name: UHD Bluray + WEB - ES
+            score: 3000
+          - name: Remux + WEB 1080p - ES
+            score: 3000
+          - name: Remux + WEB 2160p - ES
+            score: 3000
+          - name: HD Bluray + WEB - ONLY ES
+            score: 10000
+          - name: UHD Bluray + WEB - ONLY ES
+            score: 10000
+          - name: Remux + WEB 1080p - ONLY ES
+            score: 10000
+          - name: Remux + WEB 2160p - ONLY ES
+            score: 10000
+      - trash_ids:
+          - custom-dual-audio
+        assign_scores_to:
+          - name: HD Bluray + WEB - ES
+            score: 80
+          - name: UHD Bluray + WEB - ES
+            score: 80
+          - name: Remux + WEB 1080p - ES
+            score: 80
+          - name: Remux + WEB 2160p - ES
+            score: 80
