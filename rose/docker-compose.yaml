@@ -43,6 +43,25 @@ services:
     networks:
       rem-network:
 
+  selfstar:
+    container_name: selfstar
+    image: ghcr.io/katarem/self-star:${SELFSTAR_IMAGE_TAG:-latest}
+    runtime: nvidia
+    restart: unless-stopped
+    environment:
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+      SELFSTAR_ACCESS_TOKEN: ${SELFSTAR_ACCESS_TOKEN:-}
+    ports:
+      - 10673:8000
+    volumes:
+      - selfstar-data:/data
+    networks:
+      rem-network:
+
 networks:
   rem-network:
       external: true
+
+volumes:
+  selfstar-data:
